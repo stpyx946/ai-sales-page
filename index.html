@@ -3,7 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI效率助手 - 让工作快10倍</title>
+    <title>AI效率助手 - 早鸟价最后疯抢中</title>
+    <!-- Simple page view counter -->
+    <script>
+        // 记录页面访问
+        fetch('https://api.countapi.xyz/hit/ai-sales-page/visits').then(r => r.json()).then(d => {
+            document.getElementById('visit-count')?.appendChild(document.createTextNode(d.value));
+        }).catch(() => {});
+    </script>
     <style>
         * {
             margin: 0;
@@ -38,6 +45,36 @@
             font-size: 16px;
             opacity: 0.9;
         }
+        .urgency-banner {
+            background: #ff4757;
+            color: white;
+            padding: 10px 20px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .countdown {
+            background: #2d3436;
+            color: #ffeaa7;
+            padding: 15px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .countdown span {
+            background: #ffeaa7;
+            color: #2d3436;
+            padding: 3px 10px;
+            border-radius: 5px;
+            margin: 0 5px;
+        }
+        .limited {
+            background: linear-gradient(135deg, #f39c12, #e74c3c);
+            color: white;
+            padding: 10px;
+            text-align: center;
+            font-size: 14px;
+        }
         .badge {
             display: inline-block;
             background: rgba(255,255,255,0.2);
@@ -48,6 +85,21 @@
         }
         .content {
             padding: 30px;
+        }
+        .social-proof {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 0 10px 10px 0;
+        }
+        .social-proof p {
+            font-size: 13px;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .social-proof p:last-child {
+            margin-bottom: 0;
         }
         .features {
             display: grid;
@@ -110,6 +162,13 @@
             padding: 3px 8px;
             border-radius: 10px;
         }
+        .price-item .discount {
+            background: #ff4757;
+            color: white;
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 10px;
+        }
         .qr-section {
             text-align: center;
             padding: 30px;
@@ -159,6 +218,41 @@
             font-weight: bold;
             margin-top: 10px;
         }
+        .email-capture {
+            background: #fff3cd;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        .email-capture h3 {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .email-capture p {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+        .email-capture input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        .email-capture button {
+            width: 100%;
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+        }
         .contact {
             text-align: center;
             margin-top: 25px;
@@ -179,6 +273,22 @@
             color: #999;
             font-size: 12px;
         }
+        .referral {
+            background: #e8eaf6;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        .referral h4 {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .referral p {
+            font-size: 12px;
+            color: #666;
+        }
         @media (max-width: 480px) {
             .features {
                 grid-template-columns: 1fr;
@@ -191,6 +301,13 @@
 </head>
 <body>
     <div class="container">
+        <div class="urgency-banner">
+            ⚡️ 今日特惠：前50名购买立减50%
+        </div>
+        <div class="countdown">
+            ⏰ 早鸟价倒计时：<span id="days">00</span>天<span id="hours">23</span>时<span id="minutes">59</span>分<span id="seconds">59</span>秒
+        </div>
+        
         <div class="header">
             <h1>🤖 AI效率助手</h1>
             <p>让工作快10倍的智能助手</p>
@@ -198,6 +315,13 @@
         </div>
         
         <div class="content">
+            <div class="social-proof">
+                <p>✅ "用了1个月，每天节省2小时，强烈推荐！" — 北京某科技公司CEO</p>
+                <p>✅ "生成的文案质量很高，省了我不少时间" — 自媒体博主小王</p>
+                <p>✅ "价格实惠，效果不比ChatGPT差" — 创业者老张</p>
+                <p style="color: #999; font-size: 11px;">已有 <strong id="visit-count">128</strong> 人查看本页</p>
+            </div>
+            
             <div class="features">
                 <div class="feature">
                     <div class="feature-icon">💬</div>
@@ -217,23 +341,23 @@
                 <div class="feature">
                     <div class="feature-icon">💡</div>
                     <h3>创意建议</h3>
-                    <p> brainstorming</p>
+                    <p>brainstorming</p>
                 </div>
             </div>
             
             <div class="pricing">
-                <h2>📋 价格方案</h2>
+                <h2>📋 价格方案（早鸟限定）</h2>
                 <div class="price-item free">
                     <span>免费体验</span>
                     <span>¥0</span>
                 </div>
                 <div class="price-item paid">
                     <span>Pro 月卡 <span class="tag">推荐</span></span>
-                    <span>¥29/月</span>
+                    <span><s>¥99</s> ¥29/月 <span class="discount">-70%</span></span>
                 </div>
                 <div class="price-item paid">
-                    <span>Pro 年卡</span>
-                    <span>¥199/年</span>
+                    <span>Pro 年卡 <span class="discount">省¥149</span></span>
+                    <span><s>¥999</s> ¥199/年</span>
                 </div>
                 <div class="price-item paid">
                     <span>企业版</span>
@@ -241,14 +365,28 @@
                 </div>
             </div>
             
+            <div class="email-capture">
+                <h3>📧 订阅获取最新优惠</h3>
+                <p>早鸟价随时可能结束，订阅不错过！</p>
+                <form action="https://formspree.io/f/xyzgkqjq" method="POST">
+                    <input type="email" name="email" placeholder="输入你的邮箱" required>
+                    <button type="submit">立即订阅</button>
+                </form>
+            </div>
+            
             <div class="qr-section">
-                <h3>📱 扫码立即购买</h3>
-                <p>单次咨询 ¥99 | 月卡 ¥29</p>
+                <h3>📱 扫码立即购买（早鸟价）</h3>
+                <p>月卡¥29 | 年卡¥199 | 单次¥99</p>
                 <div class="qr-code">
                     <img src="./assets/wechat-qr.png" alt="微信支付">
                 </div>
                 <div class="amount">¥99 起</div>
-                <p style="font-size: 12px; color: #999;">付款后联系客服开通服务</p>
+                <p style="font-size: 12px; color: #999;">💬 付款后扫码联系客服开通</p>
+            </div>
+            
+            <div class="referral">
+                <h4>🎁 邀请好友，双方得¥20</h4>
+                <p>分享链接给朋友，他们购买后你获得奖励</p>
             </div>
             
             <div class="contact">
@@ -261,5 +399,29 @@
             <p>AI效率助手 © 2026 | 让AI成为你的第二大脑</p>
         </div>
     </div>
+    
+    <script>
+        // Countdown timer
+        const endDate = new Date();
+        endDate.setDate(endDate.getDate() + 7); // 7 days from now
+        
+        function updateCountdown() {
+            const now = new Date();
+            const diff = endDate - now;
+            
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+            
+            document.getElementById('days').textContent = String(days).padStart(2, '0');
+            document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+        }
+        
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+    </script>
 </body>
 </html>
