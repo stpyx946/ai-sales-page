@@ -381,7 +381,54 @@
                     <img src="./assets/wechat-qr.png" alt="微信支付">
                 </div>
                 <div class="amount">¥99 起</div>
-                <p style="font-size: 12px; color: #999;">💬 付款后扫码联系客服开通</p>
+            </div>
+
+            <div class="payment-form" id="payment-form" style="display:none; margin-top: 20px; background: #f8f9fa; border-radius: 15px; padding: 20px;">
+                <h3 style="font-size: 16px; margin-bottom: 15px; text-align: center;">📋 提交付款信息</h3>
+                <p style="font-size: 12px; color: #666; margin-bottom: 15px;">付款完成后请填写以下信息，我们将在1小时内审核开通</p>
+                <form id="payForm">
+                    <input type="hidden" id="selected-plan" name="plan_type" value="monthly">
+                    <div style="margin-bottom: 12px;">
+                        <label style="font-size: 13px; color: #555; display: block; margin-bottom: 4px;">选择套餐</label>
+                        <select id="plan-select" onchange="document.getElementById('selected-plan').value=this.value" style="width:100%; padding:10px; border:2px solid #ddd; border-radius:8px; font-size:14px;">
+                            <option value="daily">日卡 ¥9.9</option>
+                            <option value="per_use">单次 ¥99</option>
+                            <option value="monthly" selected>月卡 ¥29</option>
+                            <option value="yearly">年卡 ¥199</option>
+                        </select>
+                    </div>
+                    <div style="margin-bottom: 12px;">
+                        <label style="font-size: 13px; color: #555; display: block; margin-bottom: 4px;">你的微信ID / 手机号 *</label>
+                        <input type="text" id="user_id" placeholder="用于查询订阅状态" required style="width:100%; padding:10px; border:2px solid #ddd; border-radius:8px; font-size:14px;">
+                    </div>
+                    <div style="margin-bottom: 12px;">
+                        <label style="font-size: 13px; color: #555; display: block; margin-bottom: 4px;">姓名（可不填）</label>
+                        <input type="text" id="user_name" placeholder="方便客服联系" style="width:100%; padding:10px; border:2px solid #ddd; border-radius:8px; font-size:14px;">
+                    </div>
+                    <div style="margin-bottom: 12px;">
+                        <label style="font-size: 13px; color: #555; display: block; margin-bottom: 4px;">交易单号（可不填）</label>
+                        <input type="text" id="transaction_id" placeholder="微信支付凭证上的单号" style="width:100%; padding:10px; border:2px solid #ddd; border-radius:8px; font-size:14px;">
+                    </div>
+                    <div style="margin-bottom: 12px;">
+                        <label style="font-size: 13px; color: #555; display: block; margin-bottom: 4px;">付款截图URL（可不填）</label>
+                        <input type="url" id="screenshot_url" placeholder="http://..." style="width:100%; padding:10px; border:2px solid #ddd; border-radius:8px; font-size:14px;">
+                    </div>
+                    <button type="submit" style="width:100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 12px; border-radius: 8px; font-size: 15px; cursor: pointer; font-weight: bold;">提交付款信息</button>
+                </form>
+                <div id="pay-msg" style="margin-top: 12px; text-align: center; font-size: 13px;"></div>
+            </div>
+
+            <div style="text-align: center; margin-top: 15px;">
+                <a href="javascript:void(0)" onclick="togglePayForm()" id="toggle-pay-btn" style="color: #667eea; font-size: 13px; text-decoration: underline;">已付款？点此提交信息 →</a>
+            </div>
+
+            <div class="status-check" style="margin-top: 20px; background: #e8f5e9; border-radius: 15px; padding: 20px; text-align: center;">
+                <h3 style="font-size: 16px; margin-bottom: 10px;">🔍 查询订阅状态</h3>
+                <div style="display: flex; gap: 8px; justify-content: center;">
+                    <input type="text" id="check-user-id" placeholder="输入你的微信ID / 手机号" style="flex: 1; padding: 10px; border: 2px solid #ddd; border-radius: 8px; font-size: 13px;">
+                    <button onclick="checkStatus()" style="background: #4caf50; color: white; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: bold;">查询</button>
+                </div>
+                <div id="status-result" style="margin-top: 12px; font-size: 13px;"></div>
             </div>
             
             <div class="referral">
@@ -422,6 +469,92 @@
         
         setInterval(updateCountdown, 1000);
         updateCountdown();
+
+        // === 付款表单 ===
+        function togglePayForm() {
+            const form = document.getElementById('payment-form');
+            const btn = document.getElementById('toggle-pay-btn');
+            if (form.style.display === 'none') {
+                form.style.display = 'block';
+                btn.textContent = '收起表单 ↑';
+            } else {
+                form.style.display = 'none';
+                btn.textContent = '已付款？点此提交信息 →';
+            }
+        }
+
+        document.getElementById('payForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const msg = document.getElementById('pay-msg');
+            const planMap = { daily: 9.9, per_use: 99, monthly: 29, yearly: 199 };
+            const plan = document.getElementById('selected-plan').value;
+            const amount = planMap[plan];
+            const payload = {
+                user_id: document.getElementById('user_id').value.trim(),
+                user_name: document.getElementById('user_name').value.trim(),
+                plan_type: plan,
+                amount: amount,
+                transaction_id: document.getElementById('transaction_id').value.trim(),
+                screenshot_url: document.getElementById('screenshot_url').value.trim()
+            };
+            msg.textContent = '提交中...';
+            msg.style.color = '#666';
+            try {
+                const r = await fetch('http://localhost:3001/api/submit-payment', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await r.json();
+                if (data.success) {
+                    msg.textContent = '✅ ' + data.message + '（审核通过后自动开通）';
+                    msg.style.color = '#28a745';
+                    document.getElementById('payForm').reset();
+                } else {
+                    msg.textContent = '❌ ' + (data.error || '提交失败');
+                    msg.style.color = '#dc3545';
+                }
+            } catch (err) {
+                msg.textContent = '❌ 网络错误，请稍后重试';
+                msg.style.color = '#dc3545';
+            }
+        });
+
+        // === 状态查询 ===
+        async function checkStatus() {
+            const uid = document.getElementById('check-user-id').value.trim();
+            const result = document.getElementById('status-result');
+            if (!uid) { result.textContent = '请输入ID'; return; }
+            result.textContent = '查询中...';
+            try {
+                const r = await fetch(`http://localhost:3001/api/check/${encodeURIComponent(uid)}`);
+                const data = await r.json();
+                if (data.status === 'none') {
+                    result.innerHTML = '未找到订阅记录，请先<a href="javascript:void(0)" onclick="togglePayForm()">提交付款信息</a>';
+                    result.style.color = '#666';
+                } else if (data.status === 'active') {
+                    const expires = data.expires_at ? new Date(data.expires_at).toLocaleString('zh-CN', {timeZone:'Asia/Shanghai'}) : '未设置';
+                    result.innerHTML = `✅ 状态：<b style="color:#28a745">已开通</b><br>套餐：${data.plan_type} &nbsp; 到期：${expires}`;
+                    result.style.color = '#333';
+                } else if (data.status === 'pending') {
+                    result.innerHTML = '⏳ 状态：审核中，请耐心等待...';
+                    result.style.color = '#856404';
+                } else if (data.status === 'expired') {
+                    result.innerHTML = '❌ 状态：已过期，请<a href="javascript:void(0)" onclick="togglePayForm()">重新付款</a>';
+                    result.style.color = '#721c24';
+                } else {
+                    result.textContent = `状态：${data.status}`;
+                }
+            } catch (err) {
+                result.textContent = '查询失败，请稍后重试';
+                result.style.color = '#dc3545';
+            }
+        }
+
+        // 回车触发表单提交
+        document.getElementById('check-user-id').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') checkStatus();
+        });
     </script>
 </body>
 </html>
